@@ -143,35 +143,137 @@
           </div>
         </div>
 
-        <!-- Status message displayed when dashboard buttons are clicked -->
+        <!-- Status message displayed during loading, refresh, flood simulation, or errors -->
         <div id="dashboard-status" class="status-banner" role="status" aria-live="polite" hidden></div>
 
         <!-- Summary Cards Grid -->
         <div class="summary-grid">
           <article class="summary-card">
             <div class="summary-label">Relief Requests</div>
-            <div class="summary-value">12</div>
+            <div id="kpi-requests" class="summary-value">—</div>
           </article>
           <article class="summary-card">
             <div class="summary-label">Available Vehicles</div>
-            <div class="summary-value">4</div>
+            <div id="kpi-vehicles" class="summary-value">—</div>
           </article>
           <article class="summary-card">
             <div class="summary-label">Suppliers</div>
-            <div class="summary-value">3</div>
+            <div id="kpi-suppliers" class="summary-value">—</div>
           </article>
           <article class="summary-card">
             <div class="summary-label">Active Hazards</div>
-            <div class="summary-value">2</div>
+            <div id="kpi-hazards" class="summary-value">—</div>
           </article>
         </div>
 
+        <!-- Compact Weather & Hazard Status Panel -->
+        <section class="panel weather-panel" aria-labelledby="panel-weather-title">
+          <div class="panel-header weather-panel-header">
+            <div class="weather-title-group">
+              <h2 id="panel-weather-title" class="panel-title">Weather &amp; Hazard Monitoring</h2>
+              <span id="weather-source-badge" class="weather-source-badge weather-source-unavailable">UNAVAILABLE</span>
+            </div>
+            <div class="weather-controls">
+              <label for="weather-sector-select" class="sr-only">Sector Location</label>
+              <select id="weather-sector-select" class="form-control form-control-compact" aria-label="Weather sector">
+                <option value="WAREHOUSE_A">Nagpur Central Hub (WAREHOUSE_A)</option>
+                <option value="CAMP_01">Jorhat Relief Camp (CAMP_01)</option>
+                <option value="CAMP_02">Darbhanga Relief Camp (CAMP_02)</option>
+                <option value="WAREHOUSE_B">Delhi North Depot (WAREHOUSE_B)</option>
+                <option value="WAREHOUSE_C">Hyderabad South Depot (WAREHOUSE_C)</option>
+                <option value="CAMP_03">Ernakulam Relief Camp (CAMP_03)</option>
+              </select>
+              <button type="button" id="btn-check-weather" class="btn btn-secondary btn-sm">
+                Check Weather
+              </button>
+            </div>
+          </div>
+
+          <div id="weather-feedback" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+          <div id="weather-metrics-grid" class="weather-metrics-grid">
+            <div class="weather-metric">
+              <span class="weather-metric-label">Location</span>
+              <span id="weather-location" class="weather-metric-value">Not checked yet</span>
+            </div>
+            <div class="weather-metric">
+              <span class="weather-metric-label">Temperature</span>
+              <span id="weather-temp" class="weather-metric-value">—</span>
+            </div>
+            <div class="weather-metric">
+              <span class="weather-metric-label">Rainfall / Precip</span>
+              <span id="weather-rain" class="weather-metric-value">—</span>
+            </div>
+            <div class="weather-metric">
+              <span class="weather-metric-label">Wind Speed</span>
+              <span id="weather-wind" class="weather-metric-value">—</span>
+            </div>
+            <div class="weather-metric">
+              <span class="weather-metric-label">Retrieved At</span>
+              <span id="weather-timestamp" class="weather-metric-value">—</span>
+            </div>
+          </div>
+
+          <div id="weather-hazards-summary" class="weather-hazards-summary">
+            Click <strong>Check Weather</strong> to query Open-Meteo (with clearly labelled fallback if unavailable).
+          </div>
+        </section>
+
         <!-- Dashboard Panels -->
         <div class="dashboard-panels">
-          <section class="panel panel-large" aria-labelledby="panel-map-title">
-            <h2 id="panel-map-title" class="panel-title">Emergency Map</h2>
-            <div class="panel-placeholder">
-              <p>Live vehicle and emergency locations will appear here in the next development task.</p>
+          <section class="panel panel-large dashboard-map-panel" aria-labelledby="panel-map-title">
+            <div class="panel-header">
+              <div>
+                <h2 id="panel-map-title" class="panel-title">Emergency Map</h2>
+                <p class="panel-note dashboard-map-subtitle">Live backend India operations preview (SIMULATED DEMO DATA)</p>
+              </div>
+              <button type="button" id="btn-open-full-map" class="btn btn-secondary btn-sm">
+                Open Full Map
+              </button>
+            </div>
+
+            <div id="dashboard-map-status" class="map-status-banner dashboard-map-status" role="status" aria-live="polite" hidden></div>
+            <div id="dashboard-map-canvas" class="dashboard-map-canvas" role="region" aria-label="Compact emergency relief map preview of India"></div>
+
+            <div class="map-legend dashboard-map-legend" aria-label="Dashboard map legend">
+              <div class="legend-items">
+                <span class="legend-item">
+                  <span class="legend-icon legend-icon-vehicle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M2 7h12v9H2zM14 10h4l3 3v3h-7v-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                      <circle cx="6.5" cy="17.5" r="1.5" fill="currentColor" />
+                      <circle cx="17.5" cy="17.5" r="1.5" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <span>Vehicles (SIMULATED GPS)</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-icon legend-icon-warehouse" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M3 10l9-6 9 6v10H3V10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                  <span>Warehouses</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-icon legend-icon-camp" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M12 4L3 19h18L12 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M12 11v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <span>Relief Camps</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-flood" aria-hidden="true"></span>
+                  <span>Flood Zones (Simulated)</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-route" aria-hidden="true"></span>
+                  <span>Safe Routes</span>
+                </span>
+              </div>
             </div>
           </section>
 
@@ -179,61 +281,57 @@
             <section class="panel" aria-labelledby="panel-requests-title">
               <div class="panel-header">
                 <h2 id="panel-requests-title" class="panel-title">Priority Requests</h2>
-                <span class="demo-badge">Sample Demo</span>
+                <span id="dashboard-requests-badge" class="demo-badge">Simulated Demo</span>
               </div>
-              <p class="panel-note">Sample demo requests for preview only.</p>
-              <ul class="request-list">
-                <li class="request-item">
-                  <div class="request-info">
-                    <span class="request-camp">CAMP_01</span>
-                    <span class="request-supplies">Water and food</span>
-                  </div>
-                  <span class="priority-badge priority-critical">Critical</span>
-                </li>
-                <li class="request-item">
-                  <div class="request-info">
-                    <span class="request-camp">CAMP_02</span>
-                    <span class="request-supplies">Medical kits</span>
-                  </div>
-                  <span class="priority-badge priority-high">High</span>
-                </li>
-                <li class="request-item">
-                  <div class="request-info">
-                    <span class="request-camp">CAMP_03</span>
-                    <span class="request-supplies">Drinking water</span>
-                  </div>
-                  <span class="priority-badge priority-normal">Normal</span>
-                </li>
+              <p id="dashboard-requests-note" class="panel-note">Loading priority requests from backend...</p>
+              <ul id="dashboard-requests-list" class="request-list">
+                <li class="list-state-message">Loading priority requests...</li>
               </ul>
             </section>
 
             <section class="panel" aria-labelledby="panel-activity-title">
               <div class="panel-header">
                 <h2 id="panel-activity-title" class="panel-title">Recent Agent Activity</h2>
-                <span class="demo-badge">Sample Demo</span>
+                <span id="dashboard-activity-badge" class="demo-badge">Simulated Demo</span>
               </div>
-              <p class="panel-note">Sample demonstration events only (not live agent actions).</p>
-              <ul class="activity-list">
-                <li class="activity-item">
-                  <span class="activity-agent">Weather Agent</span>
-                  <span class="activity-message">Weather monitoring initialized.</span>
-                </li>
-                <li class="activity-item">
-                  <span class="activity-agent">Inventory Agent</span>
-                  <span class="activity-message">Sample warehouse inventory checked.</span>
-                </li>
-                <li class="activity-item">
-                  <span class="activity-agent">Fleet Agent</span>
-                  <span class="activity-message">Four sample vehicles registered.</span>
-                </li>
-                <li class="activity-item">
-                  <span class="activity-agent">Orchestrator Agent</span>
-                  <span class="activity-message">Emergency monitoring initialized.</span>
-                </li>
+              <p id="dashboard-activity-note" class="panel-note">Loading recent activity from backend...</p>
+              <ul id="dashboard-activity-list" class="activity-list">
+                <li class="list-state-message">Loading recent agent activity...</li>
               </ul>
             </section>
           </div>
         </div>
+
+        <!-- Six-Agent Coordination Panel -->
+        <section class="panel coordination-panel" aria-labelledby="panel-coordination-title">
+          <div class="panel-header coordination-header">
+            <div>
+              <h2 id="panel-coordination-title" class="panel-title">Six-Agent Coordination</h2>
+              <p id="coordination-meta" class="panel-note">
+                Advisory multi-agent assessment (Weather, Fleet, Inventory, Demand, Routing, Orchestrator). Never auto-dispatches.
+              </p>
+            </div>
+            <button type="button" id="btn-run-coordination" class="btn btn-secondary btn-sm">
+              Run Agent Coordination
+            </button>
+          </div>
+
+          <div id="coordination-feedback" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+          <div id="coordination-agents-grid" class="coordination-grid">
+            <div class="list-state-message">Click <strong>Run Agent Coordination</strong> to run all six agents on current backend state.</div>
+          </div>
+
+          <details id="coordination-messages-drawer" class="messages-drawer">
+            <summary class="messages-drawer-summary">
+              <span>Structured Inter-Agent Messages</span>
+              <span id="coordination-messages-count" class="demo-badge">0 messages</span>
+            </summary>
+            <div id="coordination-messages-list" class="messages-drawer-body">
+              No structured agent messages recorded yet.
+            </div>
+          </details>
+        </section>
       </section>
 
       <!-- 2. Live Map Page -->
@@ -261,6 +359,12 @@
             <button type="button" id="toggle-flood-zones" class="map-control-btn is-active" data-layer="floodZones" aria-pressed="true">
               Show Flood Zones
             </button>
+            <button type="button" id="toggle-routes" class="map-control-btn is-active" data-layer="routes" aria-pressed="true">
+              Show Routes
+            </button>
+            <button type="button" id="btn-map-step" class="btn btn-secondary" title="Advance in-transit vehicles one simulated GPS step">
+              Simulate GPS Step
+            </button>
             <button type="button" id="btn-reset-map" class="btn btn-secondary map-reset-btn">
               Reset Map
             </button>
@@ -274,7 +378,7 @@
 
           <!-- Map Legend -->
           <div class="map-legend" aria-label="Map legend">
-            <span class="legend-title">Legend (SIMULATED DEMO DATA):</span>
+            <span class="legend-title">Legend (SIMULATED DEMO DATA / SIMULATED GPS):</span>
             <div class="legend-items">
               <span class="legend-item">
                 <span class="legend-icon legend-icon-vehicle" aria-hidden="true">
@@ -284,7 +388,7 @@
                     <circle cx="17.5" cy="17.5" r="1.5" fill="currentColor" />
                   </svg>
                 </span>
-                <span>Vehicles (4) — Trucks &amp; Van</span>
+                <span>Vehicles (4) — Trucks &amp; Van (SIMULATED GPS)</span>
               </span>
               <span class="legend-item">
                 <span class="legend-icon legend-icon-warehouse" aria-hidden="true">
@@ -308,6 +412,10 @@
                 <span class="legend-swatch swatch-flood" aria-hidden="true"></span>
                 <span>Flood Zones (2) — Simulated Risk Areas</span>
               </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-route" aria-hidden="true"></span>
+                <span>Assigned Safe Routes — Flood Bypass Corridors</span>
+              </span>
             </div>
           </div>
         </div>
@@ -318,11 +426,183 @@
         <div class="page-header">
           <div>
             <h1 id="heading-requests">Relief Requests</h1>
-            <p class="page-description">Emergency supply requests from relief camps will appear here.</p>
+            <p class="page-description">Track and triage emergency supply requests from relief camps (SIMULATED DEMO DATA).</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" id="btn-refresh-requests" class="btn btn-secondary">
+              <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4v5h5M20 20v-5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M20 9a8 8 0 00-14.3-3L4 9m16 6l-1.7 3A8 8 0 014 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Refresh</span>
+            </button>
+            <button type="button" id="btn-open-request-modal" class="btn btn-primary">
+              <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span>Create Request</span>
+            </button>
           </div>
         </div>
-        <div class="panel panel-placeholder-page">
-          <p>Relief Requests placeholder.</p>
+
+        <div id="requests-feedback" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <div class="panel requests-panel">
+          <!-- Search and Filters Toolbar -->
+          <div class="requests-toolbar">
+            <div class="toolbar-field toolbar-search">
+              <label for="requests-search" class="toolbar-label">Search</label>
+              <input
+                type="search"
+                id="requests-search"
+                class="form-control"
+                placeholder="Search by request ID, camp, or supply..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="toolbar-field">
+              <label for="requests-filter-priority" class="toolbar-label">Priority</label>
+              <select id="requests-filter-priority" class="form-control">
+                <option value="ALL">All Priorities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Normal">Normal</option>
+              </select>
+            </div>
+
+            <div class="toolbar-field">
+              <label for="requests-filter-status" class="toolbar-label">Status</label>
+              <select id="requests-filter-status" class="form-control">
+                <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Fulfilled">Fulfilled</option>
+              </select>
+            </div>
+
+            <div id="requests-count-summary" class="toolbar-count">Loading requests...</div>
+          </div>
+
+          <!-- Requests Data Table -->
+          <div class="table-responsive">
+            <table class="data-table" aria-describedby="requests-count-summary">
+              <thead>
+                <tr>
+                  <th scope="col">Request ID</th>
+                  <th scope="col">Camp / Location</th>
+                  <th scope="col">Requested Supplies</th>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Priority</th>
+                  <th scope="col">Inventory Availability</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Created Time</th>
+                </tr>
+              </thead>
+              <tbody id="requests-table-body">
+                <tr>
+                  <td colspan="8" class="table-state-cell">Loading relief requests from backend...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Create Request Modal -->
+        <div
+          id="create-request-modal"
+          class="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-request-title"
+          hidden
+        >
+          <div class="modal-dialog">
+            <div class="modal-header">
+              <div>
+                <h2 id="modal-request-title" class="modal-title">Create Relief Request</h2>
+                <p class="modal-subtitle">Submit a simulated emergency supply request to the FastAPI backend.</p>
+              </div>
+              <button
+                type="button"
+                id="btn-close-request-modal"
+                class="modal-close-btn"
+                aria-label="Close create request modal"
+              >
+                &times;
+              </button>
+            </div>
+
+            <form id="create-request-form" class="modal-form" novalidate>
+              <div id="request-form-feedback" class="status-banner is-error" role="alert" hidden></div>
+
+              <div class="form-group">
+                <label for="request-camp" class="form-label">Camp / Location <span class="required-mark">*</span></label>
+                <input
+                  type="text"
+                  id="request-camp"
+                  name="camp_id"
+                  class="form-control"
+                  list="camp-options"
+                  required
+                  placeholder="e.g., CAMP_01 or Patna Relief Camp"
+                >
+                <datalist id="camp-options">
+                  <option value="CAMP_01">Jorhat Relief Camp, Assam</option>
+                  <option value="CAMP_02">Darbhanga Relief Camp, Bihar</option>
+                  <option value="CAMP_03">Ernakulam Relief Camp, Kerala</option>
+                </datalist>
+              </div>
+
+              <div class="form-group">
+                <label for="request-supply" class="form-label">Supply / Item Name <span class="required-mark">*</span></label>
+                <input
+                  type="text"
+                  id="request-supply"
+                  name="supply_type"
+                  class="form-control"
+                  required
+                  placeholder="e.g., Water and food, Medical kits"
+                >
+              </div>
+
+              <div class="form-row-two">
+                <div class="form-group">
+                  <label for="request-quantity" class="form-label">Quantity <span class="required-mark">*</span></label>
+                  <input
+                    type="number"
+                    id="request-quantity"
+                    name="quantity"
+                    class="form-control"
+                    min="1"
+                    max="100000"
+                    step="1"
+                    required
+                    placeholder="e.g., 250"
+                  >
+                </div>
+
+                <div class="form-group">
+                  <label for="request-priority" class="form-label">Priority <span class="required-mark">*</span></label>
+                  <select id="request-priority" name="priority" class="form-control" required>
+                    <option value="Auto">Auto (Backend Triage Rules)</option>
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Normal">Normal</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" id="btn-cancel-request-modal" class="btn btn-secondary">
+                  Cancel
+                </button>
+                <button type="submit" id="btn-submit-request" class="btn btn-primary">
+                  Submit Request
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </section>
 
@@ -331,37 +611,584 @@
         <div class="page-header">
           <div>
             <h1 id="heading-inventory">Supply Inventory</h1>
-            <p class="page-description">Available warehouse supplies will appear here.</p>
+            <p class="page-description">Monitor warehouse stock levels and restock emergency supplies (SIMULATED DEMO DATA).</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" id="btn-refresh-inventory" class="btn btn-secondary">
+              <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4v5h5M20 20v-5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M20 9a8 8 0 00-14.3-3L4 9m16 6l-1.7 3A8 8 0 014 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Refresh</span>
+            </button>
+            <button type="button" id="btn-open-restock-modal" class="btn btn-primary">
+              <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span>Restock Stock</span>
+            </button>
           </div>
         </div>
-        <div class="panel panel-placeholder-page">
-          <p>Supply Inventory placeholder.</p>
+
+        <div id="inventory-feedback" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <!-- Inventory Summary Cards -->
+        <div class="summary-grid">
+          <article class="summary-card">
+            <div class="summary-label">Total Warehouses</div>
+            <div id="inv-kpi-warehouses" class="summary-value">—</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Total Supply Items</div>
+            <div id="inv-kpi-items" class="summary-value">—</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Total Available Units</div>
+            <div id="inv-kpi-units" class="summary-value">—</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Low Stock Alerts</div>
+            <div id="inv-kpi-low-stock" class="summary-value">—</div>
+          </article>
+        </div>
+
+        <!-- Warehouse Management Cards -->
+        <section class="warehouse-section" aria-labelledby="heading-warehouses-sub">
+          <div class="section-subheader">
+            <h2 id="heading-warehouses-sub" class="section-subtitle">Warehouse Overview</h2>
+            <span class="demo-badge">SIMULATED DEMO DATA</span>
+          </div>
+          <div id="warehouse-cards-grid" class="warehouse-grid">
+            <div class="panel list-state-message">Loading warehouse inventory...</div>
+          </div>
+        </section>
+
+        <!-- Inventory Management Table Panel -->
+        <div class="panel inventory-panel">
+          <div class="requests-toolbar">
+            <div class="toolbar-field toolbar-search">
+              <label for="inventory-search" class="toolbar-label">Search</label>
+              <input
+                type="search"
+                id="inventory-search"
+                class="form-control"
+                placeholder="Search by item name or warehouse..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="toolbar-field">
+              <label for="inventory-filter-warehouse" class="toolbar-label">Warehouse</label>
+              <select id="inventory-filter-warehouse" class="form-control">
+                <option value="ALL">All Warehouses</option>
+              </select>
+            </div>
+
+            <div class="toolbar-field">
+              <label for="inventory-filter-status" class="toolbar-label">Stock Status</label>
+              <select id="inventory-filter-status" class="form-control">
+                <option value="ALL">All Statuses</option>
+                <option value="In Stock">In Stock</option>
+                <option value="Low Stock">Low Stock</option>
+                <option value="Out of Stock">Out of Stock</option>
+              </select>
+            </div>
+
+            <div id="inventory-count-summary" class="toolbar-count">Loading inventory...</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" aria-describedby="inventory-count-summary">
+              <thead>
+                <tr>
+                  <th scope="col">Warehouse</th>
+                  <th scope="col">Item / Supply Name</th>
+                  <th scope="col">Available Quantity</th>
+                  <th scope="col">Unit</th>
+                  <th scope="col">Low Stock Threshold</th>
+                  <th scope="col">Stock Status</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-body">
+                <tr>
+                  <td colspan="6" class="table-state-cell">Loading inventory items from backend...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Restock Stock Modal -->
+        <div
+          id="restock-modal"
+          class="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-restock-title"
+          hidden
+        >
+          <div class="modal-dialog">
+            <div class="modal-header">
+              <div>
+                <h2 id="modal-restock-title" class="modal-title">Restock Warehouse Supply</h2>
+                <p class="modal-subtitle">Add simulated stock to an existing or new warehouse item.</p>
+              </div>
+              <button
+                type="button"
+                id="btn-close-restock-modal"
+                class="modal-close-btn"
+                aria-label="Close restock modal"
+              >
+                &times;
+              </button>
+            </div>
+
+            <form id="restock-form" class="modal-form" novalidate>
+              <div id="restock-form-feedback" class="status-banner is-error" role="alert" hidden></div>
+
+              <div class="form-group">
+                <label for="restock-warehouse" class="form-label">Warehouse <span class="required-mark">*</span></label>
+                <select id="restock-warehouse" name="warehouse_id" class="form-control" required>
+                  <option value="">Select a warehouse...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="restock-item" class="form-label">Supply / Item Name <span class="required-mark">*</span></label>
+                <input
+                  type="text"
+                  id="restock-item"
+                  name="item_name"
+                  class="form-control"
+                  list="restock-item-options"
+                  required
+                  placeholder="e.g., Medical Kits, Water Packs, Blankets"
+                >
+                <datalist id="restock-item-options">
+                  <option value="Water Packs"></option>
+                  <option value="Food Kits"></option>
+                  <option value="Medical Kits"></option>
+                  <option value="Blankets"></option>
+                  <option value="Tarpaulins"></option>
+                  <option value="Drinking Water Cans"></option>
+                  <option value="Food Packs"></option>
+                </datalist>
+              </div>
+
+              <div class="form-row-two">
+                <div class="form-group">
+                  <label for="restock-quantity" class="form-label">Quantity to Add <span class="required-mark">*</span></label>
+                  <input
+                    type="number"
+                    id="restock-quantity"
+                    name="quantity"
+                    class="form-control"
+                    min="1"
+                    max="1000000"
+                    step="1"
+                    required
+                    placeholder="e.g., 250"
+                  >
+                </div>
+
+                <div class="form-group">
+                  <label for="restock-unit" class="form-label">Unit <span class="required-mark">*</span></label>
+                  <input
+                    type="text"
+                    id="restock-unit"
+                    name="unit"
+                    class="form-control"
+                    list="restock-unit-options"
+                    required
+                    placeholder="e.g., packs, kits, units"
+                  >
+                  <datalist id="restock-unit-options">
+                    <option value="packs"></option>
+                    <option value="kits"></option>
+                    <option value="cans"></option>
+                    <option value="units"></option>
+                    <option value="boxes"></option>
+                  </datalist>
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" id="btn-cancel-restock-modal" class="btn btn-secondary">
+                  Cancel
+                </button>
+                <button type="submit" id="btn-submit-restock" class="btn btn-primary">
+                  Confirm Restock
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </section>
 
-      <!-- 5. Vehicles Page -->
+      <!-- 5. Vehicles & Dispatch Page -->
       <section id="page-vehicles" class="page" aria-labelledby="heading-vehicles" hidden>
         <div class="page-header">
           <div>
-            <h1 id="heading-vehicles">Vehicle Fleet</h1>
-            <p class="page-description">Vehicle availability and delivery information will appear here.</p>
+            <h1 id="heading-vehicles">Vehicles &amp; Dispatch</h1>
+            <p class="page-description">Manage vehicle readiness, dispatch supplies atomically, and monitor simulated GPS delivery routes (SIMULATED DEMO DATA).</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" id="btn-refresh-vehicles" class="btn btn-secondary">
+              <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4v5h5M20 20v-5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M20 9a8 8 0 00-14.3-3L4 9m16 6l-1.7 3A8 8 0 014 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Refresh</span>
+            </button>
+            <button type="button" id="btn-step-simulation" class="btn btn-secondary">
+              <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6,4 20,12 6,20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+              <span>Simulate Movement</span>
+            </button>
+            <button type="button" id="btn-open-dispatch-modal" class="btn btn-primary">
+              <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span>Dispatch Relief</span>
+            </button>
           </div>
         </div>
-        <div class="panel panel-placeholder-page">
-          <p>Vehicle Fleet placeholder.</p>
+
+        <div id="vehicles-feedback" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <!-- Fleet KPI Cards -->
+        <div class="summary-grid">
+          <article class="summary-card">
+            <div class="summary-label">Total Vehicles</div>
+            <div id="fleet-kpi-total" class="summary-value">—</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Available Vehicles</div>
+            <div id="fleet-kpi-available" class="summary-value">—</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Vehicles On Delivery</div>
+            <div id="fleet-kpi-active" class="summary-value">—</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Completed Deliveries</div>
+            <div id="fleet-kpi-completed" class="summary-value">—</div>
+          </article>
+        </div>
+
+        <!-- Vehicle Fleet Table Panel -->
+        <div class="panel fleet-panel">
+          <div class="section-subheader">
+            <h2 class="section-subtitle">Vehicle Fleet Status</h2>
+            <span class="demo-badge">SIMULATED GPS</span>
+          </div>
+
+          <div class="requests-toolbar">
+            <div class="toolbar-field toolbar-search">
+              <label for="vehicles-search" class="toolbar-label">Search Fleet</label>
+              <input
+                type="search"
+                id="vehicles-search"
+                class="form-control"
+                placeholder="Search by vehicle ID, type, location, or request..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="toolbar-field">
+              <label for="vehicles-filter-status" class="toolbar-label">Operational Status</label>
+              <select id="vehicles-filter-status" class="form-control">
+                <option value="ALL">All Statuses</option>
+                <option value="Available">Available</option>
+                <option value="Assigned">Assigned</option>
+                <option value="Loading">Loading</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+
+            <div id="vehicles-count-summary" class="toolbar-count">Loading fleet...</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" aria-describedby="vehicles-count-summary">
+              <thead>
+                <tr>
+                  <th scope="col">Vehicle ID</th>
+                  <th scope="col">Vehicle Type</th>
+                  <th scope="col">Capacity</th>
+                  <th scope="col">Current Location</th>
+                  <th scope="col">Assigned Request</th>
+                  <th scope="col">Operational Status</th>
+                  <th scope="col">Tracking Mode</th>
+                </tr>
+              </thead>
+              <tbody id="vehicles-table-body">
+                <tr>
+                  <td colspan="7" class="table-state-cell">Loading vehicle fleet from backend...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Dispatch History & Workflow Panel -->
+        <div class="panel dispatch-panel">
+          <div class="section-subheader">
+            <h2 class="section-subtitle">Active &amp; Completed Dispatches</h2>
+            <span class="demo-badge">SIMULATED DEMO DATA</span>
+          </div>
+
+          <div class="requests-toolbar">
+            <div class="toolbar-field toolbar-search">
+              <label for="dispatches-search" class="toolbar-label">Search Dispatches</label>
+              <input
+                type="search"
+                id="dispatches-search"
+                class="form-control"
+                placeholder="Search by dispatch ID, request, camp, warehouse, or vehicle..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="toolbar-field">
+              <label for="dispatches-filter-status" class="toolbar-label">Delivery Status</label>
+              <select id="dispatches-filter-status" class="form-control">
+                <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Dispatched">Dispatched</option>
+                <option value="In Transit">In Transit</option>
+                <option value="Delivered">Delivered</option>
+              </select>
+            </div>
+
+            <div id="dispatches-count-summary" class="toolbar-count">Loading dispatches...</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" aria-describedby="dispatches-count-summary">
+              <thead>
+                <tr>
+                  <th scope="col">Dispatch ID</th>
+                  <th scope="col">Request &amp; Camp</th>
+                  <th scope="col">Supplies &amp; Qty</th>
+                  <th scope="col">Warehouse &amp; Vehicle</th>
+                  <th scope="col">Safe Route</th>
+                  <th scope="col">Delivery Status</th>
+                  <th scope="col">Workflow Action</th>
+                </tr>
+              </thead>
+              <tbody id="dispatches-table-body">
+                <tr>
+                  <td colspan="7" class="table-state-cell">Loading dispatches from backend...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Dispatch Relief Modal -->
+        <div
+          id="dispatch-modal"
+          class="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-dispatch-title"
+          hidden
+        >
+          <div class="modal-dialog modal-dialog-wide">
+            <div class="modal-header">
+              <div>
+                <h2 id="modal-dispatch-title" class="modal-title">Dispatch Relief Supplies</h2>
+                <p class="modal-subtitle">Assign a pending request to a warehouse and available vehicle with safe route validation.</p>
+              </div>
+              <button
+                type="button"
+                id="btn-close-dispatch-modal"
+                class="modal-close-btn"
+                aria-label="Close dispatch modal"
+              >
+                &times;
+              </button>
+            </div>
+
+            <form id="dispatch-form" class="modal-form" novalidate>
+              <div id="dispatch-form-feedback" class="status-banner is-error" role="alert" hidden></div>
+
+              <div class="form-group">
+                <label for="dispatch-request" class="form-label">Pending Relief Request <span class="required-mark">*</span></label>
+                <select id="dispatch-request" name="request_id" class="form-control" required>
+                  <option value="">Select a pending request...</option>
+                </select>
+              </div>
+
+              <div class="form-row-two">
+                <div class="form-group">
+                  <label for="dispatch-warehouse" class="form-label">Source Warehouse <span class="required-mark">*</span></label>
+                  <select id="dispatch-warehouse" name="warehouse_id" class="form-control" required>
+                    <option value="">Select a warehouse...</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="dispatch-vehicle" class="form-label">Assigned Vehicle <span class="required-mark">*</span></label>
+                  <select id="dispatch-vehicle" name="vehicle_id" class="form-control" required>
+                    <option value="">Select a vehicle...</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="dispatch-quantity" class="form-label">Quantity to Dispatch (units) <span class="required-mark">*</span></label>
+                <input
+                  type="number"
+                  id="dispatch-quantity"
+                  name="quantity"
+                  class="form-control"
+                  min="1"
+                  max="100000"
+                  step="1"
+                  required
+                  placeholder="e.g., 200"
+                >
+              </div>
+
+              <!-- Pre-Confirmation Dispatch Summary -->
+              <div id="dispatch-preview-box" class="dispatch-preview-box">
+                <div class="dispatch-preview-title">Pre-Dispatch Readiness Check</div>
+                <div id="dispatch-preview-details" class="dispatch-preview-grid">
+                  Select a request, warehouse, and vehicle to review priority, warehouse stock, and vehicle capacity.
+                </div>
+              </div>
+
+              <div class="modal-actions">
+                <button type="button" id="btn-cancel-dispatch-modal" class="btn btn-secondary">
+                  Cancel
+                </button>
+                <button type="submit" id="btn-submit-dispatch" class="btn btn-primary">
+                  Confirm Dispatch
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </section>
 
-      <!-- 6. Activity Log Page -->
+      <!-- 6. Activity Log & Emergency Operations Audit Trail Page -->
       <section id="page-activity-log" class="page" aria-labelledby="heading-activity-log" hidden>
         <div class="page-header">
           <div>
             <h1 id="heading-activity-log">Agent Activity Log</h1>
-            <p class="page-description">Actions performed by the emergency response agents will appear here.</p>
+            <p class="page-description">Emergency operations audit trail showing automated agent decisions and operator actions (SIMULATED DEMO DATA).</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" id="btn-refresh-activity-log" class="btn btn-secondary">
+              <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4v5h5M20 20v-5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M20 9a8 8 0 00-14.3-3L4 9m16 6l-1.7 3A8 8 0 014 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Refresh</span>
+            </button>
           </div>
         </div>
-        <div class="panel panel-placeholder-page">
-          <p>Agent Activity Log placeholder.</p>
+
+        <div id="activity-feedback" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <!-- Audit Trail KPI Summary Cards -->
+        <div class="summary-grid">
+          <article class="summary-card">
+            <div class="summary-label">Total Audit Events</div>
+            <div id="act-kpi-total" class="summary-value">—</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Successful Actions</div>
+            <div id="act-kpi-success" class="summary-value">—</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Warnings</div>
+            <div id="act-kpi-warning" class="summary-value">—</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Failed / Rejected</div>
+            <div id="act-kpi-failed" class="summary-value">—</div>
+          </article>
+        </div>
+
+        <!-- Search, Filters & Audit Trail Table Panel -->
+        <div class="panel activity-audit-panel">
+          <div class="section-subheader">
+            <h2 class="section-subtitle">Emergency Operations Audit Trail (Newest First)</h2>
+            <span class="demo-badge">SIMULATED DEMO DATA</span>
+          </div>
+
+          <div class="requests-toolbar">
+            <div class="toolbar-field toolbar-search">
+              <label for="activity-search" class="toolbar-label">Search</label>
+              <input
+                type="search"
+                id="activity-search"
+                class="form-control"
+                placeholder="Search by action, agent, description, request ID, or vehicle ID..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="toolbar-field">
+              <label for="activity-filter-agent" class="toolbar-label">Agent</label>
+              <select id="activity-filter-agent" class="form-control">
+                <option value="ALL">All Agents</option>
+              </select>
+            </div>
+
+            <div class="toolbar-field">
+              <label for="activity-filter-type" class="toolbar-label">Event Type</label>
+              <select id="activity-filter-type" class="form-control">
+                <option value="ALL">All Event Types</option>
+                <option value="Request">Request</option>
+                <option value="Inventory">Inventory</option>
+                <option value="Dispatch">Dispatch</option>
+                <option value="Movement">Movement</option>
+                <option value="Weather">Weather</option>
+                <option value="Error">Error</option>
+                <option value="System">System</option>
+              </select>
+            </div>
+
+            <div class="toolbar-field">
+              <label for="activity-filter-status" class="toolbar-label">Status</label>
+              <select id="activity-filter-status" class="form-control">
+                <option value="ALL">All Statuses</option>
+                <option value="Success">Success</option>
+                <option value="Warning">Warning</option>
+                <option value="Failed">Failed</option>
+              </select>
+            </div>
+
+            <div id="activity-count-summary" class="toolbar-count">Loading audit trail...</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" aria-describedby="activity-count-summary">
+              <thead>
+                <tr>
+                  <th scope="col">Timestamp</th>
+                  <th scope="col">Agent / Actor</th>
+                  <th scope="col">Action</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Related Request</th>
+                  <th scope="col">Related Vehicle</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="activity-table-body">
+                <tr>
+                  <td colspan="7" class="table-state-cell">Loading operational audit trail from /api/activity...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </main>

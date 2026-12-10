@@ -234,7 +234,12 @@ p {
   background-color: var(--bg-surface);
 }
 
-/* Status Banner for Button Feedback */
+.btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* Status Banner for Button Feedback, Loading, and Errors */
 .status-banner {
   margin-bottom: 20px;
   padding: 12px 16px;
@@ -244,6 +249,18 @@ p {
   color: var(--text-primary);
   font-size: 0.95rem;
   font-weight: 500;
+}
+
+.status-banner.is-loading {
+  background-color: #f0f9ff;
+  border-color: #bae6fd;
+  color: #075985;
+}
+
+.status-banner.is-error {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
 }
 
 /* Summary Cards */
@@ -429,9 +446,38 @@ p {
   color: var(--text-primary);
 }
 
+.activity-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.activity-time {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
 .activity-message {
   font-size: 0.88rem;
   color: var(--text-secondary);
+}
+
+.list-state-message {
+  padding: 14px 12px;
+  background-color: var(--bg-surface);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.list-state-message.is-error {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
 }
 
 .panel-placeholder {
@@ -537,6 +583,50 @@ p {
   font-weight: 500;
 }
 
+.dashboard-map-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dashboard-map-panel .panel-header {
+  flex-wrap: wrap;
+}
+
+.dashboard-map-panel .btn-sm {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dashboard-map-subtitle {
+  margin-bottom: 0;
+  margin-top: 2px;
+}
+
+.dashboard-map-status {
+  margin-bottom: 0;
+}
+
+.dashboard-map-canvas {
+  width: 100%;
+  height: clamp(340px, 46vh, 460px);
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius);
+  background-color: #e6eef4;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
+.dashboard-map-legend {
+  margin-top: 0;
+  padding: 8px 12px;
+}
+
+.dashboard-map-legend .legend-items {
+  gap: 10px 14px;
+}
+
 .live-map-canvas {
   width: 100%;
   height: clamp(540px, calc(100vh - 250px), 740px);
@@ -549,7 +639,8 @@ p {
 }
 
 /* Slightly sharpen OpenStreetMap roads, boundaries, and labels so tiles don't look pale */
-.live-map-canvas .leaflet-tile-pane {
+.live-map-canvas .leaflet-tile-pane,
+.dashboard-map-canvas .leaflet-tile-pane {
   filter: contrast(1.08) saturate(1.16) brightness(0.98);
 }
 
@@ -645,19 +736,22 @@ p {
   box-shadow: 0 1px 4px rgba(16, 42, 67, 0.28);
 }
 
-.live-map-canvas:not(.is-zoomed-in) .flood-zone-label {
+.live-map-canvas:not(.is-zoomed-in) .flood-zone-label,
+.dashboard-map-canvas:not(.is-zoomed-in) .flood-zone-label {
   display: none;
 }
 
 /* Professional GIS Popup Styling */
-.live-map-canvas .leaflet-popup-content-wrapper {
+.live-map-canvas .leaflet-popup-content-wrapper,
+.dashboard-map-canvas .leaflet-popup-content-wrapper {
   border-radius: var(--radius);
   border: 1px solid var(--border-color);
   box-shadow: 0 8px 24px rgba(16, 42, 67, 0.18);
   padding: 0;
 }
 
-.live-map-canvas .leaflet-popup-content {
+.live-map-canvas .leaflet-popup-content,
+.dashboard-map-canvas .leaflet-popup-content {
   margin: 12px 14px;
   min-width: 230px;
 }
@@ -847,6 +941,720 @@ p {
 }
 
 /* ==========================================================================
+   Requests Management Section & Modal Form
+   ========================================================================== */
+
+.requests-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.requests-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.toolbar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 155px;
+}
+
+.toolbar-search {
+  flex: 1 1 260px;
+}
+
+.toolbar-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.toolbar-count {
+  margin-left: auto;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding-bottom: 8px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+
+.form-control:focus {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 1px;
+  border-color: var(--accent-teal);
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  text-align: left;
+  min-width: 720px;
+}
+
+.data-table th {
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+  background-color: #f8fbfe;
+}
+
+.table-id {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table-camp-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.table-camp-id {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.table-camp-location {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.table-time {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.table-state-cell {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--text-secondary);
+}
+
+.table-state-cell.is-error {
+  color: #991b1b;
+  background-color: #fef2f2;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.status-pending {
+  color: #1e40af;
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.status-in-progress {
+  color: #0f766e;
+  background-color: #e6f7f5;
+  border-color: #99e2da;
+}
+
+.status-fulfilled {
+  color: #15803d;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+/* Accessible Modal Dialog */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(16, 42, 67, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 40;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 520px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgba(16, 42, 67, 0.22);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.modal-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.modal-close-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background-color: var(--bg-page);
+  color: var(--text-secondary);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.modal-close-btn:hover {
+  background-color: #eaf2f8;
+  color: var(--text-primary);
+}
+
+.modal-form {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-form .status-banner {
+  margin-bottom: 0;
+  font-size: 0.88rem;
+  padding: 10px 12px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-row-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.required-mark {
+  color: #b91c1c;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* ==========================================================================
+   Inventory Management Section & Availability Badges
+   ========================================================================== */
+
+.warehouse-section {
+  margin-bottom: 24px;
+}
+
+.section-subheader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.section-subtitle {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.warehouse-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.warehouse-card {
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: 0 1px 2px rgba(16, 42, 67, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.warehouse-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.warehouse-id {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-teal-dark);
+  letter-spacing: 0.03em;
+}
+
+.warehouse-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.warehouse-location {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.warehouse-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.warehouse-metric {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.warehouse-metric-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.warehouse-metric-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.warehouse-metric-value.has-alert {
+  color: #c2410c;
+}
+
+.inventory-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Stock Status Badges */
+.stock-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.stock-in-stock {
+  color: #15803d;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.stock-low-stock {
+  color: #c2410c;
+  background-color: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.stock-out-of-stock {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+/* Request Inventory Availability Cell */
+.availability-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.avail-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.avail-available {
+  color: #15803d;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.avail-partially-available {
+  color: #c2410c;
+  background-color: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.avail-insufficient-stock {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+.avail-not-found {
+  color: #475569;
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.avail-detail {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Vehicles & Dispatch Management Section
+   ========================================================================== */
+
+.swatch-route {
+  display: inline-block;
+  width: 24px;
+  height: 0;
+  border-top: 3px dashed #0d9488;
+}
+
+.fleet-panel,
+.dispatch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fleet-panel {
+  margin-bottom: 24px;
+}
+
+.gps-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #0f766e;
+  background-color: #e6f7f5;
+  border: 1px solid #99e2da;
+  white-space: nowrap;
+}
+
+.vehicle-status-badge,
+.dispatch-status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.vs-available,
+.vs-delivered,
+.ds-delivered {
+  color: #15803d;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.vs-assigned,
+.ds-dispatched {
+  color: #1e40af;
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.vs-loading,
+.ds-pending {
+  color: #c2410c;
+  background-color: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.vs-in-transit,
+.ds-in-transit {
+  color: #0f766e;
+  background-color: #e6f7f5;
+  border-color: #99e2da;
+}
+
+.vs-maintenance {
+  color: #991b1b;
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+.route-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.route-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.route-badge-bypass {
+  color: #0f766e;
+  background-color: #e6f7f5;
+  border: 1px solid #99e2da;
+}
+
+.route-badge-direct {
+  color: #475569;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+}
+
+.route-subtext {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.modal-dialog-wide {
+  max-width: 600px;
+}
+
+.dispatch-preview-box {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.dispatch-preview-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-teal-dark);
+  margin-bottom: 8px;
+}
+
+.dispatch-preview-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.dispatch-preview-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dispatch-preview-row strong {
+  color: var(--text-primary);
+}
+
+.dispatch-preview-warn {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.dispatch-preview-ok {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.activity-list-full {
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   Activity Log & Emergency Operations Audit Trail
+   ========================================================================== */
+
+.activity-audit-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.audit-timestamp {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.actor-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.actor-automated {
+  color: #0f766e;
+  background-color: #e6f7f5;
+  border: 1px solid #99e2da;
+}
+
+.actor-operator {
+  color: #1e40af;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.event-type-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #475569;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  white-space: nowrap;
+}
+
+.audit-desc-cell {
+  max-width: 340px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.audit-status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.audit-status-success {
+  color: #15803d;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.audit-status-warning {
+  color: #c2410c;
+  background-color: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.audit-status-failed {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+/* ==========================================================================
    Responsive Design (Tablet and Mobile)
    ========================================================================== */
 
@@ -856,6 +1664,10 @@ p {
   }
 
   .dashboard-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .warehouse-grid {
     grid-template-columns: 1fr;
   }
 
@@ -929,6 +1741,16 @@ p {
     height: clamp(390px, 58vh, 480px);
   }
 
+  .dashboard-map-canvas {
+    height: clamp(270px, 44vh, 340px);
+  }
+
+  .dashboard-map-canvas .leaflet-popup-content,
+  .live-map-canvas .leaflet-popup-content {
+    min-width: 185px;
+    margin: 10px 12px;
+  }
+
   .gis-marker-wrap {
     transform: translate(-50%, -14px);
   }
@@ -944,11 +1766,27 @@ p {
   }
 
   .live-map-canvas:not(.is-zoomed-in) .gis-marker-label,
-  .live-map-canvas:not(.is-zoomed-in) .flood-zone-label {
+  .live-map-canvas:not(.is-zoomed-in) .flood-zone-label,
+  .dashboard-map-canvas:not(.is-zoomed-in) .gis-marker-label,
+  .dashboard-map-canvas:not(.is-zoomed-in) .flood-zone-label {
     display: none;
   }
 
   .map-reset-btn {
     margin-left: 0;
+  }
+
+  .toolbar-field {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .toolbar-count {
+    margin-left: 0;
+    padding-bottom: 0;
+  }
+
+  .form-row-two {
+    grid-template-columns: 1fr;
   }
 }
