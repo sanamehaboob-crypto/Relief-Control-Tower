@@ -1,43 +1,68 @@
 # Relief Control Tower
 
-A clean, beginner-friendly emergency relief management website built with plain HTML, CSS, and JavaScript.
+AI-powered emergency relief logistics and coordination platform designed to support flood response through multi-agent collaboration, weather monitoring, safe routing, inventory management, and human-approved decisions.
+
+## Features
+
+- **Dashboard:** Emergency overview, KPIs, priority requests, and activity.
+- **Live Map:** Interactive Leaflet and OpenStreetMap map with simulated vehicles, warehouses, camps, and flood zones.
+- **Requests:** Emergency request creation and deterministic triage.
+- **Inventory:** Warehouse stock management, restocking, and low-stock alerts.
+- **Vehicles & Dispatch:** Vehicle assignment, delivery tracking, and route management.
+- **Weather Monitoring:** Open-Meteo integration with simulated fallback and unavailable states.
+- **Multi-Agent Coordination:** Six specialized agents for weather, fleet, inventory, demand, routing, and orchestration.
+- **Road Network:** Demonstration road graph and flood-aware safe routing.
+- **Human Approval:** Operators review and approve or reject proposed route changes.
+- **Activity Log:** Structured operational and agent events.
+
+## Technology Stack
+
+- Frontend: HTML, CSS, JavaScript
+- Backend: Python, FastAPI, Uvicorn
+- Mapping: Leaflet, OpenStreetMap
+- Weather: Open-Meteo
+- Routing: Python-based road graph and shortest-path algorithms
 
 ## Project Files
 
-- `index.html` — Structure of the sidebar, Dashboard, and placeholder pages.
-- `style.css` — Light theme styling with dark-blue text, teal accents, and desktop/mobile responsive layout.
-- `script.js` — Client-side navigation between the six pages, Dashboard button messages, Live Map setup, and mobile menu toggle.
-- `server.py` — Lightweight FastAPI + Uvicorn backend serving the frontend and simulated demo REST API endpoints (binds `0.0.0.0` and reads `PORT` for Cloud Run).
-- `requirements.txt` — Minimal Python dependencies (`fastapi`, `uvicorn`).
-- `README.md` — Project overview and instructions.
+- `index.html` — Frontend structure.
+- `style.css` — Responsive application styling.
+- `script.js` — Frontend interactions and API integration.
+- `server.py` — FastAPI application and API endpoints.
+- `agent_messages.py` — Structured inter-agent message protocol.
+- `agents.py` — Six specialized relief agents.
+- `road_network.py` — Demonstration road graph and safe-routing algorithms.
+- `weather_service.py` — Weather retrieval, caching, and fallback handling.
+- `response_coordinator.py` — Hazard response proposals and human approval workflows.
+- `requirements.txt` — Python dependencies.
 
-## How to Run
+## Run Locally
 
-1. Open a terminal in the `Relief Control Tower` folder.
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Start the FastAPI server:
-   ```bash
-   python server.py
-   ```
-   (Or run `uvicorn server:app --host 0.0.0.0 --port 8000`.)
-4. Open `http://localhost:8000` in your browser.
+Install dependencies:
 
-## Backend API Endpoints
+```bash
+pip install -r requirements.txt
+```
 
-- `GET /health` — Backend health and status.
-- `GET /api/state` — Unified simulated application state.
-- `POST /api/requests` — Validate and record a new relief request with deterministic priority.
-- `POST /api/simulate-flood` — Activate a controlled simulated flood scenario.
-- `POST /api/reset` — Restore the initial simulated demo state.
+Start the application:
 
-## Included Sections
+```bash
+python server.py
+```
 
-- **Dashboard** (`Emergency Overview`) — Summary cards, sample demo requests/activity panels, and interactive `Refresh` and `Simulate Flood` buttons.
-- **Live Map** — Interactive Leaflet + OpenStreetMap India view with simulated vehicles, warehouses, relief camps, and flood zones.
-- **Requests** — Placeholder for emergency supply requests.
-- **Inventory** — Placeholder for warehouse supplies.
-- **Vehicles** — Placeholder for vehicle fleet availability and delivery info.
-- **Activity Log** — Placeholder for emergency response agent actions.
+Open:
+
+`http://localhost:8000`
+
+## Important Notes
+
+- Vehicle GPS is simulated.
+- The road graph is a Nagpur demonstration network, not nationwide live road coverage.
+- Weather fallback data is explicitly identified as simulated.
+- Route changes require explicit human approval.
+- Core logistics functionality does not depend on a paid AI API.
+- Application state is stored in memory and resets when the backend restarts.
+
+## Project Purpose
+
+Relief Control Tower demonstrates how multi-agent collaboration and deterministic logistics algorithms can support emergency relief coordination, improve resource allocation, and assist human operators during disaster response.
