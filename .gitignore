@@ -1,0 +1,44 @@
+# Environment variables and secret files
+.env
+.env.*
+!.env.example
+*.env
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode and cache files
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+
+# Testing, linting, and build/cache artifacts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+.cache/
+
+# Temporary logs
+*.log
+logs/
+
+# OS-generated metadata files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and IDE temporary files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

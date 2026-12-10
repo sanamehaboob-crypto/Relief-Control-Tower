@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Relief Control Tower</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230d9488'/%3E%3Cpath d='M12 5v14M5 12h14' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"
+  >
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  >
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Mobile top bar (shown only on small screens) -->
+  <header class="mobile-header">
+    <button
+      type="button"
+      id="menu-toggle"
+      class="menu-toggle"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="sidebar"
+    >
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+      </svg>
+    </button>
+    <span class="mobile-brand">Relief Control Tower</span>
+  </header>
+
+  <!-- Dimmed backdrop when mobile menu is open -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="app-layout">
+    <!-- Fixed Left Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Main Sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M12 2L4 6v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V6l-8-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-name">Relief Control Tower</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Navigation">
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-link is-active" data-page="dashboard" aria-current="page">
+              <svg class="icon nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2" />
+                <rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2" />
+                <rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2" />
+                <rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+              <span>Dashboard</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-link" data-page="live-map">
+              <svg class="icon nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 4L3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M9 4v13M15 6.5v13" stroke="currentColor" stroke-width="2" />
+              </svg>
+              <span>Live Map</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-link" data-page="requests">
+              <svg class="icon nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" fill="none" stroke="currentColor" stroke-width="2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M9 12h6M9 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span>Requests</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-link" data-page="inventory">
+              <svg class="icon nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 8l-9-4-9 4v8l9 4 9-4V8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <path d="M3 8l9 4 9-4M12 12v8" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+              <span>Inventory</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-link" data-page="vehicles">
+              <svg class="icon nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h11v10H3zM14 9h4l3 3v4h-7V9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                <circle cx="7.5" cy="17.5" r="1.5" fill="none" stroke="currentColor" stroke-width="2" />
+                <circle cx="17.5" cy="17.5" r="1.5" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+              <span>Vehicles</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-link" data-page="activity-log">
+              <svg class="icon nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span>Activity Log</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Right-Hand Content Area -->
+    <main class="main-content">
+      <!-- 1. Dashboard Page (Default Active) -->
+      <section id="page-dashboard" class="page is-active" aria-labelledby="heading-dashboard">
+        <div class="page-header">
+          <div>
+            <h1 id="heading-dashboard">Emergency Overview</h1>
+            <p class="page-description">Monitor relief operations and manage emergency supply distribution.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" id="btn-refresh" class="btn btn-secondary">
+              <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4v5h5M20 20v-5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M20 9a8 8 0 00-14.3-3L4 9m16 6l-1.7 3A8 8 0 014 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Refresh</span>
+            </button>
+            <button type="button" id="btn-simulate-flood" class="btn btn-primary">
+              <svg class="icon btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3c-3 4-6 7-6 10a6 6 0 0012 0c0-3-3-6-6-10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+              <span>Simulate Flood</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Status message displayed when dashboard buttons are clicked -->
+        <div id="dashboard-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <!-- Summary Cards Grid -->
+        <div class="summary-grid">
+          <article class="summary-card">
+            <div class="summary-label">Relief Requests</div>
+            <div class="summary-value">12</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Available Vehicles</div>
+            <div class="summary-value">4</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Suppliers</div>
+            <div class="summary-value">3</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-label">Active Hazards</div>
+            <div class="summary-value">2</div>
+          </article>
+        </div>
+
+        <!-- Dashboard Panels -->
+        <div class="dashboard-panels">
+          <section class="panel panel-large" aria-labelledby="panel-map-title">
+            <h2 id="panel-map-title" class="panel-title">Emergency Map</h2>
+            <div class="panel-placeholder">
+              <p>Live vehicle and emergency locations will appear here in the next development task.</p>
+            </div>
+          </section>
+
+          <div class="panel-column">
+            <section class="panel" aria-labelledby="panel-requests-title">
+              <div class="panel-header">
+                <h2 id="panel-requests-title" class="panel-title">Priority Requests</h2>
+                <span class="demo-badge">Sample Demo</span>
+              </div>
+              <p class="panel-note">Sample demo requests for preview only.</p>
+              <ul class="request-list">
+                <li class="request-item">
+                  <div class="request-info">
+                    <span class="request-camp">CAMP_01</span>
+                    <span class="request-supplies">Water and food</span>
+                  </div>
+                  <span class="priority-badge priority-critical">Critical</span>
+                </li>
+                <li class="request-item">
+                  <div class="request-info">
+                    <span class="request-camp">CAMP_02</span>
+                    <span class="request-supplies">Medical kits</span>
+                  </div>
+                  <span class="priority-badge priority-high">High</span>
+                </li>
+                <li class="request-item">
+                  <div class="request-info">
+                    <span class="request-camp">CAMP_03</span>
+                    <span class="request-supplies">Drinking water</span>
+                  </div>
+                  <span class="priority-badge priority-normal">Normal</span>
+                </li>
+              </ul>
+            </section>
+
+            <section class="panel" aria-labelledby="panel-activity-title">
+              <div class="panel-header">
+                <h2 id="panel-activity-title" class="panel-title">Recent Agent Activity</h2>
+                <span class="demo-badge">Sample Demo</span>
+              </div>
+              <p class="panel-note">Sample demonstration events only (not live agent actions).</p>
+              <ul class="activity-list">
+                <li class="activity-item">
+                  <span class="activity-agent">Weather Agent</span>
+                  <span class="activity-message">Weather monitoring initialized.</span>
+                </li>
+                <li class="activity-item">
+                  <span class="activity-agent">Inventory Agent</span>
+                  <span class="activity-message">Sample warehouse inventory checked.</span>
+                </li>
+                <li class="activity-item">
+                  <span class="activity-agent">Fleet Agent</span>
+                  <span class="activity-message">Four sample vehicles registered.</span>
+                </li>
+                <li class="activity-item">
+                  <span class="activity-agent">Orchestrator Agent</span>
+                  <span class="activity-message">Emergency monitoring initialized.</span>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Live Map Page -->
+      <section id="page-live-map" class="page" aria-labelledby="heading-live-map" hidden>
+        <div class="page-header">
+          <div>
+            <h1 id="heading-live-map">Live Emergency Map</h1>
+            <p class="page-description">Simulated India overview showing emergency vehicles, warehouses, relief camps, and flood zones.</p>
+          </div>
+          <span class="demo-badge">SIMULATED DEMO DATA</span>
+        </div>
+
+        <div class="panel live-map-panel">
+          <!-- Map Layer Controls -->
+          <div class="map-controls" role="toolbar" aria-label="Map layer controls">
+            <button type="button" id="toggle-vehicles" class="map-control-btn is-active" data-layer="vehicles" aria-pressed="true">
+              Show Vehicles
+            </button>
+            <button type="button" id="toggle-warehouses" class="map-control-btn is-active" data-layer="warehouses" aria-pressed="true">
+              Show Warehouses
+            </button>
+            <button type="button" id="toggle-camps" class="map-control-btn is-active" data-layer="camps" aria-pressed="true">
+              Show Camps
+            </button>
+            <button type="button" id="toggle-flood-zones" class="map-control-btn is-active" data-layer="floodZones" aria-pressed="true">
+              Show Flood Zones
+            </button>
+            <button type="button" id="btn-reset-map" class="btn btn-secondary map-reset-btn">
+              Reset Map
+            </button>
+          </div>
+
+          <!-- Helpful notice when offline or map tiles fail to load -->
+          <div id="map-status" class="map-status-banner" role="status" aria-live="polite" hidden></div>
+
+          <!-- Leaflet Map Container -->
+          <div id="live-map-canvas" class="live-map-canvas" role="region" aria-label="Interactive emergency relief map of India"></div>
+
+          <!-- Map Legend -->
+          <div class="map-legend" aria-label="Map legend">
+            <span class="legend-title">Legend (SIMULATED DEMO DATA):</span>
+            <div class="legend-items">
+              <span class="legend-item">
+                <span class="legend-icon legend-icon-vehicle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M2 7h12v9H2zM14 10h4l3 3v3h-7v-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                    <circle cx="6.5" cy="17.5" r="1.5" fill="currentColor" />
+                    <circle cx="17.5" cy="17.5" r="1.5" fill="currentColor" />
+                  </svg>
+                </span>
+                <span>Vehicles (4) — Trucks &amp; Van</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-icon legend-icon-warehouse" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3 10l9-6 9 6v10H3V10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                    <path d="M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span>Warehouses (3) — Supply Hubs</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-icon legend-icon-camp" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 4L3 19h18L12 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                    <path d="M12 11v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span>Relief Camps (3) — Priority Sites</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-flood" aria-hidden="true"></span>
+                <span>Flood Zones (2) — Simulated Risk Areas</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Requests Page -->
+      <section id="page-requests" class="page" aria-labelledby="heading-requests" hidden>
+        <div class="page-header">
+          <div>
+            <h1 id="heading-requests">Relief Requests</h1>
+            <p class="page-description">Emergency supply requests from relief camps will appear here.</p>
+          </div>
+        </div>
+        <div class="panel panel-placeholder-page">
+          <p>Relief Requests placeholder.</p>
+        </div>
+      </section>
+
+      <!-- 4. Inventory Page -->
+      <section id="page-inventory" class="page" aria-labelledby="heading-inventory" hidden>
+        <div class="page-header">
+          <div>
+            <h1 id="heading-inventory">Supply Inventory</h1>
+            <p class="page-description">Available warehouse supplies will appear here.</p>
+          </div>
+        </div>
+        <div class="panel panel-placeholder-page">
+          <p>Supply Inventory placeholder.</p>
+        </div>
+      </section>
+
+      <!-- 5. Vehicles Page -->
+      <section id="page-vehicles" class="page" aria-labelledby="heading-vehicles" hidden>
+        <div class="page-header">
+          <div>
+            <h1 id="heading-vehicles">Vehicle Fleet</h1>
+            <p class="page-description">Vehicle availability and delivery information will appear here.</p>
+          </div>
+        </div>
+        <div class="panel panel-placeholder-page">
+          <p>Vehicle Fleet placeholder.</p>
+        </div>
+      </section>
+
+      <!-- 6. Activity Log Page -->
+      <section id="page-activity-log" class="page" aria-labelledby="heading-activity-log" hidden>
+        <div class="page-header">
+          <div>
+            <h1 id="heading-activity-log">Agent Activity Log</h1>
+            <p class="page-description">Actions performed by the emergency response agents will appear here.</p>
+          </div>
+        </div>
+        <div class="panel panel-placeholder-page">
+          <p>Agent Activity Log placeholder.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="script.js"></script>
+</body>
+</html>
